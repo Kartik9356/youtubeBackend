@@ -1,15 +1,16 @@
-import express from "express";
-import mongoose from "mongoose";
-import "dotenv/config";
-
 import database_connection from "./db/index.js";
-database_connection();
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+import "dotenv/config";
+import { app } from "./app.js";
 
-app.get("/", (req, res) => {
-  res.send("hello world");
-});
+database_connection()
+  .then(() => {
+    app.listen(process.env.PORT || 8000);
+  })
+  .catch((err) => {
+    console.error(err);
+  });
 
-app.listen(PORT);
+// app.get("/", (req, res) => {
+//   res.send("hello world");
+// });
