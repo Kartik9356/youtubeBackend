@@ -11,6 +11,11 @@ const userSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
+    gender: {
+      type: String,
+      enum: ["m", "f"],
+      default: "m",
+    },
     userName: {
       type: String,
       required: [true, "email is required"],
@@ -33,6 +38,8 @@ const userSchema = new mongoose.Schema(
       type: String, // cloudnary URL
       unique: true,
       trim: true,
+      default:
+        "https://res.cloudinary.com/dc01xfvur/image/upload/v1756133794/male_avatar.jpg",
     },
     coverImage: {
       type: String,
