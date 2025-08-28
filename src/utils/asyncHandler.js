@@ -1,7 +1,5 @@
-const a = 10;
-
 const asyncHandler = (fn) => {
-  async (req, res, next) => {
+  return async (req, res, next) => {
     try {
       await fn(req, res, next);
     } catch (error) {
@@ -12,3 +10,12 @@ const asyncHandler = (fn) => {
     }
   };
 };
+
+// const asyncHandler = (fn) => {
+//   return (req, res, next) => {
+//     Promise.resolve(fn(req, res, next)).catch((error) => next(error));
+//   };
+// };
+
+// use any of above
+export { asyncHandler };

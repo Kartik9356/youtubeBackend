@@ -16,4 +16,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static("public"));
 app.use(cookieParser());
 
+// rourer import
+import userRouter from "./routs/userRouter.js";
+
+// rourer defination
+app.use("/user", userRouter);
+
 export { app };
