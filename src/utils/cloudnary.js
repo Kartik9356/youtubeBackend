@@ -7,14 +7,15 @@ cloudinary.config({
   api_secret: process.env.CLOUDNARY_API_SECRET,
 });
 
-const uploadOnCloudnaty = (localPath) => {
+const uploadOnCloudnaty = async (localPath) => {
   try {
     if (!localPath) return null;
 
-    const response = cloudinary.uploader.upload(localPath, {
+    const response = await cloudinary.uploader.upload(localPath, {
       resource_type: "auto",
+      folder: "Youtube",
     });
-    console.log("file has been uploaded sucessfull URI : ", response.url);
+    fs.unlinkSync(localPath);
     return response;
   } catch (error) {}
 };
@@ -27,3 +28,5 @@ cloudinary.uploader
     notification_url: "https://mysite.example.com/notify_endpoint",
   })
   .then((result) => console.log(result));
+
+export { uploadOnCloudnaty };

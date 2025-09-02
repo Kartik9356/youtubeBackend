@@ -42,6 +42,8 @@ const userSchema = new mongoose.Schema(
     coverImage: {
       type: String,
       trim: true,
+      default:
+        "https://res.cloudinary.com/dc01xfvur/image/upload/v1756403498/Screenshot_2025-08-28_232027_yn7i8i.png",
     },
     refreshToken: {
       type: String,
