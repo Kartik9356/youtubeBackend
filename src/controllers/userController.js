@@ -4,6 +4,18 @@ import { uploadOnCloudnaty } from "../utils/cloudnary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 
+// methood to get access and refresh toekns
+const accessAndRefreshTokeneGenerate = async (id) => {
+  try {
+    const user = await User.findById(id);
+    const accessToken = await user.generateAccessToken();
+    const refreshToken = await user.generateRefreshToken();
+    return { accessToken, refreshToken };
+  } catch (error) {
+    throw new ApiError(500, error.message);
+  }
+};
+
 const registerUser = asyncHandler(async (req, res) => {
   let { userName, fullName, email, password, gender, avatar } = req.body;
 
@@ -53,7 +65,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   // saving final user
   try {
-    await user.save();
+    await user.save({ validateBeforeSave: false });
   } catch (error) {
     throw new ApiError(500, "internal server error ");
   }
@@ -63,4 +75,64 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, user, "User registered successfully"));
 });
 
-export { registerUser };
+const loginUser = asyncHandler(async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email: email });
+
+    if (!email || !password) {
+      throw new ApiError(401, "Email and Password are required");
+    }
+    if (!user) {
+      throw new ApiError(401, "User not found");
+    }
+
+    const response = await user.isPasswordCorrect(password);
+    const { accessToken, refreshToken } = await accessAndRefreshTokeneGenerate(
+      user._id
+    );
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+    const options = { httpOnly: true, secure: true };
+    res
+      .status(200)
+      .cookie("accessToken", accessToken, options)
+      .cookie("refreshToken", refreshToken, options)
+      .json(
+        new ApiResponse(
+          201,
+          {
+            user: [accessToken, refreshToken, user],
+          },
+          "user loged in sucessfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(500, "error wwhile login");
+  }
+});
+
+const logoutUser = asyncHandler(async (req, res) => {
+  const options = { httpOnly: true, secure: true };
+  try {
+    await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $set: {
+          refreshToken: undefined,
+        },
+      },
+      { new: true }
+    );
+
+    res
+      .status(200)
+      .clearCookie("accessToken", options)
+      .clearCookie("refreshToken", options)
+      .json(new ApiResponse(200, "logout sucessful"));
+  } catch (error) {
+    throw new ApiError(501, "error while logouting");
+  }
+});
+
+export { registerUser, loginUser, logoutUser };
