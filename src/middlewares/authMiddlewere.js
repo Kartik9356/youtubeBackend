@@ -5,7 +5,9 @@ import { ApiError } from "../utils/ApiError.js";
 const auth = async (req, res, next) => {
   try {
     const options = { httpOnly: true, secure: true };
-    const accessToken = req?.cookies?.accessToken;
+    const accessToken =
+      req?.cookies?.accessToken ||
+      req.header("Authorization")?.replace("Bearer ", "")?.trim();
 
     if (!accessToken) {
       throw new ApiError(401, "no token found");
