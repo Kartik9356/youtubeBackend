@@ -6,6 +6,7 @@ import {
   logoutUser,
   refreshToeknGenerator,
   registerUser,
+  resetPassword,
 } from "../controllers/userController.js";
 
 const router = Router();
@@ -23,5 +24,7 @@ router.route("/login").post(loginUser);
 router.route("/logout").post(auth, logoutUser);
 
 router.route("/refreshToeknGenerator").post(refreshToeknGenerator);
+
+router.route("/resetPassword").post(auth, resetPassword);
 
 export default router;

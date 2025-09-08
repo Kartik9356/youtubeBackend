@@ -5,6 +5,8 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 
+const options = { httpOnly: true, secure: true };
+
 // methood to get access and refresh toekns
 const accessAndRefreshTokeneGenerate = async (id) => {
   try {
@@ -94,7 +96,6 @@ const loginUser = asyncHandler(async (req, res) => {
     );
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
-    const options = { httpOnly: true, secure: true };
     res
       .status(200)
       .cookie("accessToken", accessToken, options)
@@ -190,4 +191,39 @@ const refreshToeknGenerator = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerUser, loginUser, logoutUser, refreshToeknGenerator };
+//reset password
+const resetPassword = asyncHandler(async (req, res) => {
+  const { password, newPassword } = req.body;
+
+  const user = await User.findById(req?.user?._id);
+  if (!user) {
+    throw new ApiError(401, "invalid passowrd cahnging");
+  }
+
+  const userValidater = await user.isPasswordCorrect(password);
+  if (!userValidater) {
+    throw new ApiError(401, "Worng password");
+  }
+
+  user.password = newPassword;
+  const newUser = await user.save();
+  newUser.password = "";
+
+  if (!newUser) {
+    throw new ApiError(401, "Error while saving new password");
+  }
+
+  res.status(200).json(
+    new ApiResponse(200, "Password change sucessful", {
+      user,
+    })
+  );
+});
+
+export {
+  registerUser,
+  loginUser,
+  logoutUser,
+  refreshToeknGenerator,
+  resetPassword,
+};
