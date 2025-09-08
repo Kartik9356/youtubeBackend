@@ -3,6 +3,7 @@ import { User } from "../models/userModel.js";
 import { uploadOnCloudnaty } from "../utils/cloudnary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import jwt from "jsonwebtoken";
 
 // methood to get access and refresh toekns
 const accessAndRefreshTokeneGenerate = async (id) => {
@@ -16,6 +17,7 @@ const accessAndRefreshTokeneGenerate = async (id) => {
   }
 };
 
+//register
 const registerUser = asyncHandler(async (req, res) => {
   let { userName, fullName, email, password, gender, avatar } = req.body;
 
@@ -51,8 +53,6 @@ const registerUser = asyncHandler(async (req, res) => {
   const avatarLocal = req.files?.avatar?.[0].path;
   const coverImageLocal = req?.files?.coverImage?.[0].path;
 
-  console.log(avatarLocal);
-
   if (avatarLocal) {
     const ans = await uploadOnCloudnaty(avatarLocal);
     user.avatar = ans.url;
@@ -75,6 +75,7 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, user, "User registered successfully"));
 });
 
+//login
 const loginUser = asyncHandler(async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -112,8 +113,8 @@ const loginUser = asyncHandler(async (req, res) => {
   }
 });
 
+//logout
 const logoutUser = asyncHandler(async (req, res) => {
-  const options = { httpOnly: true, secure: true };
   try {
     await User.findByIdAndUpdate(
       req.user._id,
@@ -135,4 +136,58 @@ const logoutUser = asyncHandler(async (req, res) => {
   }
 });
 
-export { registerUser, loginUser, logoutUser };
+//refreshToeknGenerator
+const refreshToeknGenerator = asyncHandler(async (req, res) => {
+  const UserRrefreshToken = req?.cookies?.refreshToken;
+
+  if (!UserRrefreshToken) {
+    throw new ApiError(401, "Invalid access!", error);
+  }
+
+  const decreptedToken = jwt.verify(
+    UserRrefreshToken,
+    process.env.REFRESH_TOKEN_SECRET,
+    options
+  );
+
+  if (!decreptedToken._id) {
+    throw new ApiError(401, "Invalid Token!");
+  }
+
+  const user = await User.findById(decreptedToken._id);
+  if (!user) {
+    throw new ApiError(401, "User does Exists !");
+  }
+
+  const { accessToken, refreshToken } = await accessAndRefreshTokeneGenerate(
+    user._id
+  );
+
+  await User.findByIdAndUpdate(user._id, {
+    $set: {
+      refreshToken: refreshToken,
+    },
+  });
+
+  res
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(
+      new ApiResponse(
+        201,
+        {
+          accessToken,
+          refreshToken,
+          user: {
+            userName: user.userName,
+            fullName: user.fullName,
+            email: user.email,
+          },
+        },
+        "session refreshed successfully"
+      )
+    );
+});
+
+export { registerUser, loginUser, logoutUser, refreshToeknGenerator };

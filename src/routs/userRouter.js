@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { upload } from "../middlewares/multerMiddlewere.js";
 import { auth } from "../middlewares/authMiddlewere.js";
-import { loginUser, logoutUser, registerUser } from "../controllers/userController.js";
+import {
+  loginUser,
+  logoutUser,
+  refreshToeknGenerator,
+  registerUser,
+} from "../controllers/userController.js";
 
 const router = Router();
 
@@ -16,5 +21,7 @@ router.route("/register").post(
 router.route("/login").post(loginUser);
 
 router.route("/logout").post(auth, logoutUser);
+
+router.route("/refreshToeknGenerator").post(refreshToeknGenerator);
 
 export default router;
