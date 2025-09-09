@@ -7,6 +7,8 @@ import {
   refreshToeknGenerator,
   registerUser,
   resetPassword,
+  updateAvatar,
+  updateCoverImage,
   updateUser,
 } from "../controllers/userController.js";
 
@@ -29,5 +31,11 @@ router.route("/refreshToeknGenerator").post(refreshToeknGenerator);
 router.route("/resetPassword").post(auth, resetPassword);
 
 router.route("/updateUser").post(auth, updateUser);
+
+router.route("/updateAvatar").post(auth, upload.single("avatar"), updateAvatar);
+
+router
+  .route("/updateCoverImage")
+  .post(auth, upload.single("coverImage"), updateCoverImage);
 
 export default router;

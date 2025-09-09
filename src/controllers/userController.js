@@ -247,6 +247,58 @@ const updateUser = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, "user updated sucessfully", user));
 });
 
+// update avatar
+const updateAvatar = asyncHandler(async (req, res) => {
+  try {
+    const avatar = req?.file?.path;
+
+    const cloudnaryUrl = await uploadOnCloudnaty(avatar);
+
+    if (!cloudnaryUrl.url)
+      throw new ApiError(500, "error while uploading image to the cloud");
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $set: {
+          avatar: cloudnaryUrl.url,
+        },
+      },
+      { new: true }
+    );
+
+    res.status(200).json(new ApiResponse(200, "avatar update done", user));
+  } catch (error) {
+    throw new ApiError(500, "error while updating the Avatar");
+  }
+});
+
+// update cover image
+const updateCoverImage = asyncHandler(async (req, res) => {
+  try {
+    const CoverImage = req?.file?.path;
+
+    const cloudnaryUrl = await uploadOnCloudnaty(CoverImage);
+
+    if (!cloudnaryUrl.url)
+      throw new ApiError(500, "error while uploading image to the cloud");
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $set: {
+          coverImage: cloudnaryUrl.url,
+        },
+      },
+      { new: true }
+    );
+
+    res.status(200).json(new ApiResponse(200, "cover image update done", user));
+  } catch (error) {
+    throw new ApiError(500, "error while updating the Avatar");
+  }
+});
+
 export {
   registerUser,
   loginUser,
@@ -254,4 +306,6 @@ export {
   refreshToeknGenerator,
   resetPassword,
   updateUser,
+  updateAvatar,
+  updateCoverImage,
 };
