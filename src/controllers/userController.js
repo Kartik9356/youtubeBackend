@@ -220,10 +220,38 @@ const resetPassword = asyncHandler(async (req, res) => {
   );
 });
 
+// reset email and userName full name
+const updateUser = asyncHandler(async (req, res) => {
+  const { userName, email, fullName } = req.body;
+  const user = await User.findById(req.user._id);
+
+  if (
+    userName == req.user.userName &&
+    email == req.user.email &&
+    fullName == req.user.fullName
+  ) {
+    throw new ApiError(401, "provide updated information");
+  }
+
+  if (userName) user.userName = userName;
+  if (fullName) user.fullName = fullName;
+  if (email) user.email = email;
+
+  const response = await user.save({ validateBeforeSave: false });
+  response.password = "";
+
+  if (!response) {
+    throw new ApiError(500, "error while saving new information to the server");
+  }
+
+  res.status(200).json(new ApiResponse(200, "user updated sucessfully", user));
+});
+
 export {
   registerUser,
   loginUser,
   logoutUser,
   refreshToeknGenerator,
   resetPassword,
+  updateUser,
 };
