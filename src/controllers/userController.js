@@ -91,6 +91,9 @@ const loginUser = asyncHandler(async (req, res) => {
     }
 
     const response = await user.isPasswordCorrect(password);
+    if (!response) {
+      throw new ApiError(401, "wrong password");
+    }
     const { accessToken, refreshToken } = await accessAndRefreshTokeneGenerate(
       user._id
     );
